@@ -361,3 +361,13 @@ enum SplitType {
 
   @@schema("public")
 }
+
+model SignupRequest {
+  email         String    @id
+  googleSubject String?   @unique
+  name          String?
+  requestedAt   DateTime  @default(now())
+  approvedAt    DateTime?
+
+  @@schema("public")
+}

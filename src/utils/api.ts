@@ -19,6 +19,9 @@ export const getBaseUrl = () => {
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   } // SSR should use vercel url
+  if (process.env.NEXTAUTH_URL) {
+    return process.env.NEXTAUTH_URL.replace(/\/$/, '');
+  } // Self-hosted SSR should use the public application URL
   return `http://localhost:${process.env.PORT ?? 3000}`; // Dev SSR should use localhost
 };
 

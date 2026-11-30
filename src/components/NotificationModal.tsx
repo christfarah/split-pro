@@ -41,7 +41,13 @@ export const NotificationModal: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
-    if ('undefined' !== typeof window && 'serviceWorker' in navigator) {
+    if (
+      webPushPublicKey &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window &&
+      'denied' !== Notification.permission
+    ) {
       // Run only in browser
       navigator.serviceWorker.ready
         .then((reg) => {
@@ -62,7 +68,7 @@ export const NotificationModal: React.FC = () => {
         })
         .catch(console.error);
     }
-  }, []);
+  }, [webPushPublicKey]);
 
   async function onRequestNotification() {
     try {

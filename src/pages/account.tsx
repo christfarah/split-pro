@@ -1,14 +1,11 @@
-import { SiGithub } from '@icons-pack/react-simple-icons';
 import {
   BadgeInfo,
   CreditCard,
   Download,
   DownloadCloud,
   FileDown,
-  HeartHandshakeIcon,
   KeyRound,
   Languages,
-  Star,
 } from 'lucide-react';
 import type { GetServerSideProps } from 'next';
 import { signOut } from 'next-auth/react';
@@ -40,13 +37,23 @@ import type { NextPageWithUser } from '~/types';
 import { DebugInfo } from '~/components/Account/DebugInfo';
 import { ApiKeys } from '~/components/Account/ApiKeys';
 import { useAppStore } from '~/store/appStore';
+import { SignupRequests } from '~/components/Account/SignupRequests';
+import { getServerAuthSession } from '~/server/auth';
+import { isSignupOwner } from '~/server/signupApproval';
 
 const AccountPage: NextPageWithUser<{
   feedBackPossible: boolean;
   bankConnectionEnabled: boolean;
   bankConnection: string;
   maxUploadFileSizeMB: number;
-}> = ({ feedBackPossible, bankConnectionEnabled, bankConnection, maxUploadFileSizeMB }) => {
+  canReviewSignups: boolean;
+}> = ({
+  feedBackPossible,
+  bankConnectionEnabled,
+  bankConnection,
+  maxUploadFileSizeMB,
+  canReviewSignups,
+}) => {
   const { t } = useTranslation();
   const router = useRouter();
   const userQuery = api.user.me.useQuery();
@@ -131,6 +138,8 @@ const AccountPage: NextPageWithUser<{
             </AccountButton>
           </LanguagePicker>
 
+          {canReviewSignups && <SignupRequests />}
+
           <BankConnection
             bankConnectionEnabled={bankConnectionEnabled}
             bankConnection={bankConnection}
@@ -142,24 +151,9 @@ const AccountPage: NextPageWithUser<{
             </AccountButton>
           </BankConnection>
 
-          <AccountButton href="https://github.com/oss-apps/split-pro">
-            <SiGithub className="size-5" />
-            {t('account.star_on_github')}
-          </AccountButton>
-
-          <AccountButton href="https://github.com/sponsors/krokosik">
-            <HeartHandshakeIcon className="size-5 text-pink-600" />
-            {t('account.support_us')}
-          </AccountButton>
-
           {feedBackPossible && <SubmitFeedback />}
 
           <SubscribeNotification />
-
-          <AccountButton href="https://www.producthunt.com/products/splitpro/reviews/new">
-            <Star className="size-5 text-yellow-400" />
-            {t('account.write_review')}
-          </AccountButton>
 
           <DownloadAppDrawer>
             <AccountButton>
@@ -214,6 +208,7 @@ AccountPage.auth = true;
 
 export const getServerSideProps: GetServerSideProps = async (context) => ({
   props: {
+    canReviewSignups: isSignupOwner((await getServerAuthSession(context))?.user.id ?? 0),
     feedbackPossible: Boolean(env.FEEDBACK_EMAIL),
     bankConnectionEnabled: isBankConnectionConfigured(),
     bankConnection: whichBankConnectionConfigured(),

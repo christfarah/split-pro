@@ -9,6 +9,7 @@ import KeycloakProvider from 'next-auth/providers/keycloak';
 
 import { env } from '~/env';
 import { db } from '~/server/db';
+import { reviewGoogleSignup } from '~/server/signupApproval';
 import { sanitiseAdapterAccount } from '~/server/authAccount';
 import { parseEnvBoolean } from '~/utils/env';
 
@@ -126,7 +127,21 @@ export const authOptions: NextAuthOptions = {
         hiddenFriendIds: user.hiddenFriendIds,
       },
     }),
-    async signIn({ user, email }) {
+    async signIn({ user, email, account, profile }) {
+      if (env.INVITE_ONLY && env.SIGNUP_APPROVAL_OWNER_ID && 'google' === account?.provider) {
+        const verifiedEmail =
+          profile && 'email_verified' in profile && true === profile.email_verified
+            ? user.email
+            : null;
+        const status = await reviewGoogleSignup(account.providerAccountId, verifiedEmail, user.name);
+        if ('denied' === status) {
+          return false;
+        }
+        if ('pending' === status) {
+          return `${getBaseUrl()}/auth/signin?error=ApprovalPending`;
+        }
+      }
+
       if ('number' === typeof user.id && Number.isInteger(user.id)) {
         const existingUser = await db.user.findUnique({
           where: { id: user.id },
@@ -207,13 +222,18 @@ function getProviders() {
   const providersList = [];
 
   if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
-    providersList.push(
-      GoogleProvider({
-        clientId: env.GOOGLE_CLIENT_ID,
-        clientSecret: env.GOOGLE_CLIENT_SECRET,
-        allowDangerousEmailAccountLinking: true,
-      }),
-    );
+    const google = GoogleProvider({
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      allowDangerousEmailAccountLinking: true,
+    });
+    const normalizedGoogle: typeof google = {
+      ...google,
+      profile(profile, tokens) {
+        return google.profile({ ...profile, email: profile.email.trim().toLowerCase() }, tokens);
+      },
+    };
+    providersList.push(normalizedGoogle);
   }
 
   if (env.EMAIL_SERVER_HOST) {

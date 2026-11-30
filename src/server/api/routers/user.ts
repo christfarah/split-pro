@@ -15,6 +15,7 @@ import { AppError } from '~/server/api/appError';
 import { generateApiKey } from '~/server/api/apiKey';
 import { balanceProcedure, createTRPCRouter, protectedProcedure } from '~/server/api/trpc';
 import { db } from '~/server/db';
+import { approveSignup, getSignupRoster, isSignupOwner } from '~/server/signupApproval';
 import { deleteAccount } from '~/server/api/services/deleteAccount';
 import { sendFeedbackEmail, sendInviteEmail } from '~/server/mailer';
 import { SplitwiseGroupSchema, SplitwiseUserSchema } from '~/types';
@@ -30,6 +31,11 @@ import {
   importGroupFromSplitwise,
   importUserBalanceFromSplitWise,
 } from '../services/splitService';
+
+const signedInContactsEnabled = () => env.INVITE_ONLY && Boolean(env.SIGNUP_APPROVAL_OWNER_ID);
+
+const signedInContact = { deletedAt: null, accounts: { some: { provider: 'google' } } };
+const contactFields = { id: true, name: true, image: true, deletedAt: true } as const;
 
 const getVisibleFriendWhere = (userId: number, friendId: number) =>
   ({
@@ -69,18 +75,69 @@ export const userMethods = {
 
   me: protectedProcedure.query(({ ctx }) => ctx.session.user),
 
+  signupRoster: protectedProcedure.query(({ ctx }) => {
+    if (!isSignupOwner(ctx.session.user.id)) {
+      throw new TRPCError({ code: 'FORBIDDEN' });
+    }
+    return getSignupRoster();
+  }),
+
+  approveSignup: protectedProcedure.input(z.object({ email: z.string().email() })).mutation(
+    async ({ ctx, input }) => {
+      if (!isSignupOwner(ctx.session.user.id)) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      if (!(await approveSignup(input.email))) {
+        throw new TRPCError({ code: 'NOT_FOUND' });
+      }
+    },
+  ),
+
   getBalanceSettings: protectedProcedure.query(() => ({
     excludeFutureExpenses: env.EXCLUDE_FUTURE_EXPENSES,
   })),
 
   getFriends: protectedProcedure.query(async ({ ctx }) => {
+    const { id, hiddenFriendIds } = ctx.session.user;
     const friends = await db.balanceView.findMany({
-      where: { userId: ctx.session.user.id, friendId: { notIn: ctx.session.user.hiddenFriendIds } },
+      where: { userId: id, friendId: { notIn: hiddenFriendIds } },
       include: { friend: true },
       distinct: ['friendId'],
     });
 
-    return friends.map((f) => f.friend);
+    const existingFriends = friends.map((f) => f.friend);
+    const contacts = signedInContactsEnabled()
+      ? await ctx.db.user.findMany({
+          where: {
+            ...signedInContact,
+            id: { notIn: [id, ...hiddenFriendIds, ...existingFriends.map((friend) => friend.id)] },
+          },
+          select: contactFields,
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        })
+      : [];
+    const visibleFriends = [...existingFriends, ...contacts];
+
+    // Subscription counts reveal device setup, so only the signup owner receives them.
+    if (!isSignupOwner(id)) {
+      return visibleFriends.map((friend) => ({ ...friend, notificationSubscriptionCount: null }));
+    }
+    if (!visibleFriends.length) {
+      return [];
+    }
+
+    const subscriptions = await ctx.db.pushNotification.findMany({
+      where: { userId: { in: visibleFriends.map((friend) => friend.id) } },
+      select: { userId: true },
+    });
+    const counts = new Map<number, number>();
+    for (const subscription of subscriptions) {
+      counts.set(subscription.userId, (counts.get(subscription.userId) ?? 0) + 1);
+    }
+    return visibleFriends.map((friend) => ({
+      ...friend,
+      notificationSubscriptionCount: counts.get(friend.id) ?? 0,
+    }));
   }),
 
   getDiscoverableUsers: protectedProcedure.query(async ({ ctx }) => {
@@ -97,7 +154,14 @@ export const userMethods = {
     return ctx.db.user.findMany({
       where: {
         deletedAt: null,
-        id: { notIn: [ctx.session.user.id, ...friends.map((friend) => friend.friendId)] },
+        id: {
+          notIn: [
+            ctx.session.user.id,
+            ...ctx.session.user.hiddenFriendIds,
+            ...friends.map((friend) => friend.friendId),
+          ],
+        },
+        ...(signedInContactsEnabled() ? { NOT: signedInContact } : {}),
       },
       select: { id: true, name: true, image: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -122,7 +186,7 @@ export const userMethods = {
   }),
 
   inviteFriend: protectedProcedure
-    .input(z.object({ email: z.string(), sendInviteEmail: z.boolean().optional() }))
+    .input(z.object({ email: z.string().trim().toLowerCase().email(), sendInviteEmail: z.boolean().optional() }))
     .mutation(async ({ input, ctx: { session } }) => {
       // Upsert avoids a find-then-create race where two concurrent invites for the same brand-new email both miss the lookup and hit the unique constraint.
       const user = await db.user.upsert({
@@ -246,8 +310,17 @@ export const userMethods = {
         where: getVisibleFriendWhere(ctx.session.user.id, input.friendId),
       });
 
-      if (!friend) {
-        return friend;
+      const { id, hiddenFriendIds } = ctx.session.user;
+      const contact =
+        friend ??
+        (signedInContactsEnabled() && input.friendId !== id && !hiddenFriendIds.includes(input.friendId)
+          ? await ctx.db.user.findUnique({
+              where: { id: input.friendId, ...signedInContact },
+              select: contactFields,
+            })
+          : null);
+      if (!contact) {
+        return null;
       }
 
       const [userAId, userBId] = toSortedFriendPair(ctx.session.user.id, input.friendId);
@@ -278,7 +351,7 @@ export const userMethods = {
         })();
 
       return {
-        ...friend,
+        ...contact,
         defaultSplit: defaultSplit ? serializeDefaultSplit(defaultSplit) : null,
       };
     }),
@@ -298,7 +371,15 @@ export const userMethods = {
         where: getVisibleFriendWhere(ctx.session.user.id, input.friendId),
       });
 
-      if (!friend) {
+      const { id, hiddenFriendIds } = ctx.session.user;
+      const knownContact =
+        !friend && signedInContactsEnabled() && input.friendId !== id && !hiddenFriendIds.includes(input.friendId)
+          ? await ctx.db.user.findUnique({
+              where: { id: input.friendId, ...signedInContact },
+              select: { id: true },
+            })
+          : null;
+      if (!friend && !knownContact) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Friend not found' });
       }
 

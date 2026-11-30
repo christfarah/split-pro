@@ -1,4 +1,3 @@
-import { defaultCache } from '@serwist/turbopack/worker';
 import { type PrecacheEntry, Serwist, type SerwistGlobalConfig } from 'serwist';
 
 import { getNotificationUrl, parsePushMessageJson } from '~/types/notifications';
@@ -20,8 +19,6 @@ const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
-  navigationPreload: true,
-  runtimeCaching: defaultCache,
 });
 
 self.addEventListener('push', (event) => {
@@ -59,6 +56,13 @@ self.addEventListener('notificationclick', (event) => {
       }
     })(),
   );
+});
+
+self.addEventListener('activate', (event) => {
+  const preload = self.registration.navigationPreload;
+  if (preload) {
+    event.waitUntil(preload.disable());
+  }
 });
 
 serwist.addEventListeners();

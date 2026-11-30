@@ -7,5 +7,6 @@ export const revalidate = false;
 
 export const { generateStaticParams, GET } = createSerwistRoute({
   swSrc: 'worker/index.ts',
+  globPatterns: [],
   useNativeEsbuild: true,
 });

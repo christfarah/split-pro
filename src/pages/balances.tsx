@@ -22,6 +22,15 @@ const BalancePage: NextPageWithUser = ({ user }) => {
   const { t } = useTranslationWithUtils();
   const isPwa = useIsPwa();
   const balanceQuery = api.expense.getBalances.useQuery();
+  const friendsQuery = api.user.getFriends.useQuery();
+  const balances = balanceQuery.data?.balances ?? [];
+  const balanceIds = new Set(balances.map(({ friend }) => friend.id));
+  const contacts = friendsQuery.data?.filter((friend) => !friend.deletedAt && !balanceIds.has(friend.id)) ?? [];
+  const notificationCounts = new Map(
+    (friendsQuery.data ?? [])
+      .filter((friend) => 'number' === typeof friend.notificationSubscriptionCount)
+      .map((friend) => [friend.id, friend.notificationSubscriptionCount]),
+  );
   const cumulatedQuery = api.expense.getCumulatedBalances.useQuery();
 
   const selectedCurrency = useCurrencyPreferenceStore((s) => s.getPreference());
@@ -100,16 +109,30 @@ const BalancePage: NextPageWithUser = ({ user }) => {
         </div>
 
         <div className="mt-5 flex flex-col gap-8 pb-36">
-          {balanceQuery.data?.balances.map((balance) => (
+          {balances.map((balance) => (
             <BalanceEntry
               key={balance.friend.id}
               id={balance.friend.id}
               entity={balance.friend}
               balances={balance.currencies}
+              notificationSubscriptionCount={notificationCounts.get(balance.friend.id)}
             />
           ))}
 
-          {!balanceQuery.isPending && !balanceQuery.data?.balances.length ? (
+          {contacts.map((contact) => (
+            <BalanceEntry
+              key={contact.id}
+              id={contact.id}
+              entity={contact}
+              notificationSubscriptionCount={
+                'number' === typeof contact.notificationSubscriptionCount
+                  ? contact.notificationSubscriptionCount
+                  : undefined
+              }
+            />
+          ))}
+
+          {!balanceQuery.isPending && !friendsQuery.isPending && !balances.length && !contacts.length ? (
             <div className="mt-[40vh] flex -translate-y-[130%] flex-col items-center justify-center gap-6">
               <DownloadAppDrawer>
                 <Button className="w-62.5">

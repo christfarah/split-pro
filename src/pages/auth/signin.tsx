@@ -104,7 +104,7 @@ const Home: NextPage<{
     if (error) {
       if ('SignupDisabled' === error) {
         toast.error(t('errors.signup_disabled'), { duration: 5000 });
-      } else if ('SessionRequired' === error) {
+      } else if ('SessionRequired' === error || 'ApprovalPending' === error) {
         return;
       } else {
         toast.error(t('errors.signin_error', { error }));
@@ -202,6 +202,13 @@ const Home: NextPage<{
           <div className="mb-10 flex items-center gap-4">
             <LanguageSelector />
           </div>
+
+          {'ApprovalPending' === error && (
+            <div role="status" className="mb-6 max-w-sm rounded-lg border p-4 text-center">
+              <p className="font-semibold">{t('auth.approval_pending_title')}</p>
+              <p className="text-muted-foreground mt-1 text-sm">{t('auth.approval_pending_body')}</p>
+            </div>
+          )}
 
           {isLoadingProviders ? (
             <div className="flex h-[200px] w-[300px] items-center justify-center">

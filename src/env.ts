@@ -51,6 +51,7 @@ export const env = createEnv({
     EXCLUDE_FUTURE_EXPENSES: z.boolean().default(false),
     DISABLE_EMAIL_SIGNUP: z.boolean(),
     INVITE_ONLY: z.boolean(),
+    SIGNUP_APPROVAL_OWNER_ID: z.coerce.number().int().positive().optional(),
     FROM_EMAIL: z.string().optional(),
     EMAIL_SERVER_HOST: z.string().optional(),
     EMAIL_SERVER_PORT: z.string().optional(),
@@ -128,6 +129,7 @@ export const env = createEnv({
     EXCLUDE_FUTURE_EXPENSES: parseEnvBoolean(process.env.EXCLUDE_FUTURE_EXPENSES),
     DISABLE_EMAIL_SIGNUP: parseEnvBoolean(process.env.DISABLE_EMAIL_SIGNUP),
     INVITE_ONLY: parseEnvBoolean(process.env.INVITE_ONLY),
+    SIGNUP_APPROVAL_OWNER_ID: process.env.SIGNUP_APPROVAL_OWNER_ID || undefined,
     // Skipping validation also skips Zod defaults; resolve the same schema default here.
     API_KEYS_MAX_PER_USER:
       process.env.API_KEYS_MAX_PER_USER || apiKeysMaxPerUserSchema.parse(undefined),

@@ -117,7 +117,12 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
         <meta property="og:url" content={baseUrl} />
         <meta property="og:image" content={`${baseUrl}/og_banner.png`} />
       </Head>
-      <SerwistProvider swUrl="/serwist/sw.js">
+      <SerwistProvider
+        swUrl={`/serwist/sw.js?v=${encodeURIComponent(process.env.NEXT_PUBLIC_APP_VERSION ?? '1')}`}
+        options={serviceWorkerOptions}
+        cacheOnNavigation={false}
+      >
+        <RefreshServiceWorkerOnResume />
         <SessionProvider session={session}>
           <CurrencyHelpersProvider>
             <ThemeProvider attribute="class" defaultTheme="dark">
@@ -133,6 +138,27 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
       </SerwistProvider>
     </main>
   );
+};
+
+const serviceWorkerOptions = { updateViaCache: 'none' } as const;
+
+const RefreshServiceWorkerOnResume = () => {
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) {
+      return;
+    }
+    const updateWorker = () => {
+      if (!document.hidden && navigator.onLine) {
+        void navigator.serviceWorker
+          .getRegistration()
+          .then((registration) => registration?.update())
+          .catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', updateWorker);
+    return () => document.removeEventListener('visibilitychange', updateWorker);
+  }, []);
+  return null;
 };
 
 const Auth: React.FC<{ Page: PageWithAuth; pageProps: AppProps['pageProps'] }> = ({

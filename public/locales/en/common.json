@@ -1,5 +1,18 @@
 {
   "account": {
+    "friend_notifications": {
+      "subscribed": "Push is registered on {count, plural, one {# device} other {# devices}}",
+      "none": "No registered push notification subscription"
+    },
+    "signup_requests": {
+      "title": "Signup requests",
+      "loading": "Loading signup requests…",
+      "empty": "No signup requests.",
+      "approve": "Approve",
+      "approved": "Approved",
+      "pending_count": "{count} pending",
+      "error": "Could not update signup requests. Try again."
+    },
     "change_language": "Change language",
     "change_language_details": {
       "messages": {
@@ -142,6 +155,8 @@
     "you": "You"
   },
   "auth": {
+    "approval_pending_title": "Request received",
+    "approval_pending_body": "Your sign-in request has been received. The owner will review it and approve access soon. Please try signing in again after approval.",
     "continue_with": "Continue with {provider}",
     "email_placeholder": "Enter your email",
     "no_providers_configured": "No authentication providers configured",
