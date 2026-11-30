@@ -8,6 +8,7 @@
       "title": "Signup requests",
       "loading": "Loading signup requests…",
       "empty": "No signup requests.",
+      "setting_up": "Setting up",
       "approve": "Approve",
       "approved": "Approved",
       "pending_count": "{count} pending",

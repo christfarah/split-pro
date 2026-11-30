@@ -41,11 +41,10 @@ export const getSignupRoster = async () => ({
   requests: await db.signupRequest.findMany({
     where: {
       approvedAt: null,
-      submittedAt: { not: null },
       devices: { some: { expiresAt: { gt: new Date() } } },
     },
-    orderBy: { submittedAt: 'desc' },
-    select: { email: true, name: true },
+    orderBy: [{ submittedAt: { sort: 'desc', nulls: 'last' } }, { requestedAt: 'desc' }],
+    select: { email: true, name: true, submittedAt: true },
   }),
 });
 

@@ -13,7 +13,7 @@ export const SignupRequests = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const linked = router.asPath.endsWith('#signup-requests');
-  const roster = api.user.signupRoster.useQuery();
+  const roster = api.user.signupRoster.useQuery(undefined, { refetchInterval: 10_000 });
   const utils = api.useUtils();
   const pending = roster.data?.requests.length ?? 0;
   const title = t('account.signup_requests.title');
@@ -35,6 +35,9 @@ export const SignupRequests = () => {
 
   const onOpenChange = (next: boolean) => {
     setOpen(next);
+    if (next) {
+      void roster.refetch();
+    }
     if (!next && linked) {
       void router.replace(router.asPath.split('#')[0] ?? '/account', undefined, {
         shallow: true,
@@ -69,19 +72,25 @@ export const SignupRequests = () => {
             <p>{t('account.signup_requests.empty')}</p>
           ) : (
             <ul className="space-y-3">
-              {roster.data.requests.map(({ email, name }) => (
+              {roster.data.requests.map(({ email, name, submittedAt }) => (
                 <li key={email} className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 break-words">
                     {name && <p className="font-medium">{name}</p>}
                     <p className="text-muted-foreground text-sm">{email}</p>
                   </div>
-                  <Button
-                    size="sm"
-                    disabled={approval.isPending}
-                    onClick={() => approval.mutate({ email })}
-                  >
-                    {t('account.signup_requests.approve')}
-                  </Button>
+                  {submittedAt ? (
+                    <Button
+                      size="sm"
+                      disabled={approval.isPending}
+                      onClick={() => approval.mutate({ email })}
+                    >
+                      {t('account.signup_requests.approve')}
+                    </Button>
+                  ) : (
+                    <span className="text-muted-foreground text-sm">
+                      {t('account.signup_requests.setting_up')}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
