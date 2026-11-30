@@ -29,6 +29,7 @@ import { Input } from '~/components/ui/input';
 import { LoadingSpinner } from '~/components/ui/spinner';
 import { env } from '~/env';
 import { getServerAuthSession } from '~/server/auth';
+import { getSignupDevice, getSignupDeviceHash } from '~/server/signupDevice';
 import { customServerSideTranslations } from '~/utils/i18n/server';
 import VerificationStep from './VerificationStep';
 
@@ -303,6 +304,10 @@ export default Home;
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const session = await getServerAuthSession(context);
+  const signupDeviceHash = getSignupDeviceHash(context.req.cookies);
+  if (!session && signupDeviceHash && (await getSignupDevice(signupDeviceHash))) {
+    return { redirect: { destination: '/auth/onboarding', permanent: false } };
+  }
   let providers: Record<string, ClientSafeProvider> | null = null;
   try {
     providers = await getProviders();

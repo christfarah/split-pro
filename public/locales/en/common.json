@@ -155,6 +155,20 @@
     "you": "You"
   },
   "auth": {
+    "onboarding": {
+      "setup_title": "Set up SplitPro",
+      "install": "On iPhone, use Share → Add to Home Screen, then open SplitPro from its new icon. You can also continue in your browser.",
+      "enable_notifications": "Notify me when approved",
+      "notifications_enabled": "Notifications are enabled on this device.",
+      "submit": "Request access",
+      "skip_notifications": "Request access without notifications",
+      "waiting_title": "Awaiting approval",
+      "waiting_push": "Your request is with the admin. We’ll notify this device when you’re approved.",
+      "waiting_no_push": "Your request is with the admin. Open SplitPro again on this device to check your status.",
+      "approved_title": "You’re approved",
+      "open_app": "Open SplitPro",
+      "try_again": "This step didn’t finish. Try again, or request access without notifications if setup is still open."
+    },
     "approval_pending_title": "Request received",
     "approval_pending_body": "Your sign-in request has been received. The owner will review it and approve access soon. Please try signing in again after approval.",
     "continue_with": "Continue with {provider}",

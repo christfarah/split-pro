@@ -368,6 +368,19 @@ model SignupRequest {
   name          String?
   requestedAt   DateTime  @default(now())
   approvedAt    DateTime?
+  submittedAt   DateTime?
+  devices       SignupDevice[]
 
+  @@schema("public")
+}
+
+model SignupDevice {
+  tokenHash    String        @id
+  email        String
+  expiresAt    DateTime
+  subscription String?
+  request      SignupRequest @relation(fields: [email], references: [email], onDelete: Cascade)
+
+  @@index([email, expiresAt])
   @@schema("public")
 }

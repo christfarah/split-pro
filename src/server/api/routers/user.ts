@@ -37,24 +37,6 @@ const signedInContactsEnabled = () => env.INVITE_ONLY && Boolean(env.SIGNUP_APPR
 const signedInContact = { deletedAt: null, accounts: { some: { provider: 'google' } } };
 const contactFields = { id: true, name: true, image: true, deletedAt: true } as const;
 
-const getRosterContactWhere = async (
-  db: PrismaClient,
-  userId: number,
-): Promise<Prisma.UserWhereInput> => {
-  if (!isSignupOwner(userId)) {
-    return signedInContact;
-  }
-
-  const approvedRequests = await db.signupRequest.findMany({
-    where: { approvedAt: { not: null }, googleSubject: { not: null } },
-    select: { email: true },
-  });
-  return {
-    deletedAt: null,
-    OR: [signedInContact, { email: { in: approvedRequests.map(({ email }) => email) } }],
-  };
-};
-
 const getVisibleFriendWhere = (userId: number, friendId: number) =>
   ({
     id: friendId,
@@ -127,7 +109,7 @@ export const userMethods = {
     const contacts = signedInContactsEnabled()
       ? await ctx.db.user.findMany({
           where: {
-            ...(await getRosterContactWhere(ctx.db, id)),
+            ...signedInContact,
             id: { notIn: [id, ...hiddenFriendIds, ...existingFriends.map((friend) => friend.id)] },
           },
           select: contactFields,
@@ -179,9 +161,7 @@ export const userMethods = {
             ...friends.map((friend) => friend.friendId),
           ],
         },
-        ...(signedInContactsEnabled()
-          ? { NOT: await getRosterContactWhere(ctx.db, ctx.session.user.id) }
-          : {}),
+        ...(signedInContactsEnabled() ? { NOT: signedInContact } : {}),
       },
       select: { id: true, name: true, image: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -335,7 +315,7 @@ export const userMethods = {
         friend ??
         (signedInContactsEnabled() && input.friendId !== id && !hiddenFriendIds.includes(input.friendId)
           ? await ctx.db.user.findUnique({
-              where: { ...(await getRosterContactWhere(ctx.db, id)), id: input.friendId },
+              where: { id: input.friendId, ...signedInContact },
               select: contactFields,
             })
           : null);
@@ -395,7 +375,7 @@ export const userMethods = {
       const knownContact =
         !friend && signedInContactsEnabled() && input.friendId !== id && !hiddenFriendIds.includes(input.friendId)
           ? await ctx.db.user.findUnique({
-              where: { ...(await getRosterContactWhere(ctx.db, id)), id: input.friendId },
+              where: { id: input.friendId, ...signedInContact },
               select: { id: true },
             })
           : null;

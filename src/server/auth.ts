@@ -1,5 +1,5 @@
 import { PrismaAdapter } from '@next-auth/prisma-adapter';
-import { type GetServerSidePropsContext } from 'next';
+import { type GetServerSidePropsContext, type NextApiResponse } from 'next';
 import { type DefaultSession, type NextAuthOptions, type User, getServerSession } from 'next-auth';
 import { type Adapter, type AdapterAccount, type AdapterUser } from 'next-auth/adapters';
 import AuthentikProvider from 'next-auth/providers/authentik';
@@ -10,11 +10,12 @@ import KeycloakProvider from 'next-auth/providers/keycloak';
 import { env } from '~/env';
 import { db } from '~/server/db';
 import { reviewGoogleSignup } from '~/server/signupApproval';
+import { sessionMaxAge, startSignupDevice } from '~/server/signupDevice';
 import { sanitiseAdapterAccount } from '~/server/authAccount';
+import { getBaseUrl } from '~/utils/api';
 import { parseEnvBoolean } from '~/utils/env';
 
 import { mailServerConfig, sendSignUpEmail } from './mailer';
-import { getBaseUrl } from '~/utils/api';
 import type { OAuthConfig } from 'next-auth/providers/oauth';
 
 /**
@@ -109,7 +110,8 @@ const SplitProPrismaAdapter = (...args: Parameters<typeof PrismaAdapter>): Adapt
  *
  * @see https://next-auth.js.org/configuration/options
  */
-export const authOptions: NextAuthOptions = {
+const makeAuthOptions = (res?: NextApiResponse): NextAuthOptions => ({
+  session: { strategy: 'database', maxAge: sessionMaxAge },
   pages: {
     signIn: '/auth/signin',
   },
@@ -138,7 +140,11 @@ export const authOptions: NextAuthOptions = {
           return false;
         }
         if ('pending' === status) {
-          return `${getBaseUrl()}/auth/signin?error=ApprovalPending`;
+          if (!res || !verifiedEmail) {
+            return false;
+          }
+          await startSignupDevice(res, verifiedEmail.trim().toLowerCase());
+          return new URL('/auth/onboarding', env.NEXTAUTH_URL).toString();
         }
       }
 
@@ -182,7 +188,10 @@ export const authOptions: NextAuthOptions = {
       }
     },
   },
-};
+});
+
+export const authOptions = makeAuthOptions();
+export const authOptionsForRequest = (res: NextApiResponse) => makeAuthOptions(res);
 
 /**
  * Wrapper for `getServerSession` so that you don't need to import the `authOptions` in every file.

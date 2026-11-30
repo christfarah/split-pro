@@ -1,6 +1,7 @@
 import { env } from '~/env';
-import { sendPushNotificationToUsers } from '~/server/api/services/notificationService';
 import { db } from '~/server/db';
+import { pushNotification } from '~/server/notification';
+import { registerSignupSubscription } from '~/server/signupDevice';
 
 export const isSignupOwner = (userId: number) =>
   env.INVITE_ONLY && userId === Number(env.SIGNUP_APPROVAL_OWNER_ID);
@@ -22,57 +23,95 @@ export const reviewGoogleSignup = async (
   if (!email) {
     return 'denied';
   }
-  const request = await db.signupRequest.findUnique({ where: { email } });
-  if (request?.approvedAt && (null === request.googleSubject || request.googleSubject === googleSubject)) {
-    return 'allowed';
-  }
-
-  const { count } = await db.signupRequest.createMany({
+  await db.signupRequest.createMany({
     data: { email, googleSubject, name },
     skipDuplicates: true,
   });
-  if (count && env.SIGNUP_APPROVAL_OWNER_ID) {
-    void sendPushNotificationToUsers([Number(env.SIGNUP_APPROVAL_OWNER_ID)], {
-      title: 'SplitPro signup request',
-      message: 'A new account is awaiting your approval.',
-      data: { url: '/account#signup-requests' },
-    }).catch(console.error);
+  const request = await db.signupRequest.findUnique({ where: { email } });
+  if (!request || (request.googleSubject && request.googleSubject !== googleSubject)) {
+    return 'denied';
   }
-  return 'pending';
+  if (request.approvedAt) {
+    return 'allowed';
+  }
+  return request.googleSubject === googleSubject ? 'pending' : 'denied';
 };
 
-export const getSignupRoster = async () => {
-  const [requests, signedIn] = await Promise.all([
-    db.signupRequest.findMany({
-      orderBy: { requestedAt: 'desc' },
-      select: { email: true, name: true, approvedAt: true },
-    }),
-    db.user.findMany({
-      where: { deletedAt: null, accounts: { some: { provider: 'google' } } },
-      select: { email: true },
-    }),
-  ]);
-  const signedInEmails = new Set(signedIn.map(({ email }) => email?.toLowerCase()));
-  return { requests: requests.filter(({ email }) => !signedInEmails.has(email)) };
-};
+export const getSignupRoster = async () => ({
+  requests: await db.signupRequest.findMany({
+    where: {
+      approvedAt: null,
+      submittedAt: { not: null },
+      devices: { some: { expiresAt: { gt: new Date() } } },
+    },
+    orderBy: { submittedAt: 'desc' },
+    select: { email: true, name: true },
+  }),
+});
 
-export const approveSignup = async (email: string) =>
-  db.$transaction(async (tx) => {
-    const request = await tx.signupRequest.findUnique({ where: { email } });
+export const approveSignup = async (email: string) => {
+  const subscriptions = await db.$transaction(async (tx) => {
+    const now = new Date();
+    const request = await tx.signupRequest.findUnique({
+      where: { email },
+      include: { devices: { where: { expiresAt: { gt: now } }, select: { subscription: true } } },
+    });
     if (!request) {
-      return false;
+      return null;
     }
     if (request.approvedAt) {
-      return true;
+      return [];
     }
-    await tx.user.upsert({
+    if (!request.submittedAt || !request.googleSubject || !request.devices.length) {
+      return null;
+    }
+    const { count } = await tx.signupRequest.updateMany({
+      where: { email, approvedAt: null },
+      data: { approvedAt: now },
+    });
+    if (0 === count) {
+      return [];
+    }
+    const user = await tx.user.upsert({
       where: { email },
       update: {},
       create: { email, name: request.name ?? email.split('@')[0] },
+      select: { id: true, deletedAt: true },
     });
-    await tx.signupRequest.updateMany({
-      where: { email, approvedAt: null },
-      data: { approvedAt: new Date() },
+    if (user.deletedAt) {
+      throw new Error('Cannot approve a deleted account');
+    }
+
+    const account = await tx.account.upsert({
+      where: {
+        provider_providerAccountId: { provider: 'google', providerAccountId: request.googleSubject },
+      },
+      create: { provider: 'google', providerAccountId: request.googleSubject, type: 'oauth', userId: user.id },
+      update: {},
+      select: { userId: true },
     });
-    return true;
+    if (account.userId !== user.id) {
+      throw new Error('Signup Google account no longer matches the approved user');
+    }
+
+    const subscriptions = [...new Set(request.devices.flatMap(({ subscription }) =>
+      subscription ? [subscription] : [],
+    ))];
+    for (const subscription of subscriptions) {
+      await registerSignupSubscription(tx, user.id, subscription);
+    }
+    return subscriptions;
   });
+
+  if (!subscriptions) {
+    return false;
+  }
+  await Promise.all(subscriptions.map((subscription) =>
+    pushNotification(subscription, {
+      title: 'You’re approved',
+      message: 'Open SplitPro to get started.',
+      data: { url: '/auth/onboarding' },
+    }, { timeout: 5_000 }),
+  ));
+  return true;
+};

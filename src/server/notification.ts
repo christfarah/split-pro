@@ -13,7 +13,11 @@ if (env.WEB_PUSH_EMAIL && env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY) {
   );
 }
 
-export async function pushNotification(subscription: string, message: PushMessage) {
+export async function pushNotification(
+  subscription: string,
+  message: PushMessage,
+  options?: webpush.RequestOptions,
+) {
   try {
     const parsedSubscription: unknown = JSON.parse(subscription);
     const validatedSubscription = PushSubscriptionSchema.safeParse(parsedSubscription);
@@ -29,6 +33,7 @@ export async function pushNotification(subscription: string, message: PushMessag
     const response = await webpush.sendNotification(
       validatedSubscription.data,
       JSON.stringify(validatedMessage.data),
+      options,
     );
     console.log('Push notification response', response);
     return { ok: true } as const;

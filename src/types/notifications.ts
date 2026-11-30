@@ -46,3 +46,26 @@ export const getNotificationUrl = (value: unknown): string => {
 
   return 'string' === typeof value.url ? value.url : '/';
 };
+
+// Preapproval subscriptions can only deliver through supported browser push services.
+export const signupPushSubscriptionSchema = PushSubscriptionSchema.extend({
+  endpoint: z.string().max(2048).url().refine((value) => {
+    if (!URL.canParse(value)) {
+      return false;
+    }
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port
+      && (url.hostname.endsWith('.push.apple.com')
+        || url.hostname === 'fcm.googleapis.com'
+        || url.hostname === 'updates.push.services.mozilla.com');
+  }),
+  keys: z.object({
+    auth: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
+    p256dh: z.string().regex(/^[A-Za-z0-9_-]{87}$/),
+  }),
+});
+
+export const parseSignupSubscription = (serialized: string) => {
+  const result = signupPushSubscriptionSchema.safeParse(JSON.parse(serialized) as unknown);
+  return result.success ? result.data : null;
+};

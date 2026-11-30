@@ -15,11 +15,11 @@ export const SignupRequests = () => {
   const linked = router.asPath.endsWith('#signup-requests');
   const roster = api.user.signupRoster.useQuery();
   const utils = api.useUtils();
-  const pending = roster.data?.requests.filter(({ approvedAt }) => !approvedAt).length ?? 0;
+  const pending = roster.data?.requests.length ?? 0;
   const title = t('account.signup_requests.title');
   const approval = api.user.approveSignup.useMutation({
     async onSuccess() {
-      await Promise.all([utils.user.signupRoster.invalidate(), utils.user.getFriends.invalidate()]);
+      await utils.user.signupRoster.invalidate();
       toast.success(t('account.signup_requests.approved'));
     },
     onError() {
@@ -69,23 +69,19 @@ export const SignupRequests = () => {
             <p>{t('account.signup_requests.empty')}</p>
           ) : (
             <ul className="space-y-3">
-              {roster.data.requests.map(({ email, name, approvedAt }) => (
+              {roster.data.requests.map(({ email, name }) => (
                 <li key={email} className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 break-words">
                     {name && <p className="font-medium">{name}</p>}
                     <p className="text-muted-foreground text-sm">{email}</p>
                   </div>
-                  {approvedAt ? (
-                    <span className="text-sm">{t('account.signup_requests.approved')}</span>
-                  ) : (
-                    <Button
-                      size="sm"
-                      disabled={approval.isPending}
-                      onClick={() => approval.mutate({ email })}
-                    >
-                      {t('account.signup_requests.approve')}
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    disabled={approval.isPending}
+                    onClick={() => approval.mutate({ email })}
+                  >
+                    {t('account.signup_requests.approve')}
+                  </Button>
                 </li>
               ))}
             </ul>
