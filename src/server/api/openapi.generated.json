@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.1",
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
-  "info": { "title": "SplitPro API", "version": "0.1.0" },
+  "info": { "title": "SplitPro API", "version": "" },
   "servers": [{ "url": "/api/v1" }],
   "paths": {
     "/user.me": {
@@ -31,9 +31,17 @@
                             "obapiProviderId": { "type": "string" },
                             "bankingId": { "type": "string" },
                             "preferredLanguage": { "type": "string" },
-                            "hiddenFriendIds": { "type": "array", "items": { "type": "number" } }
+                            "hiddenFriendIds": {
+                              "type": "array",
+                              "items": { "type": "number" }
+                            }
                           },
-                          "required": ["id", "currency", "preferredLanguage", "hiddenFriendIds"],
+                          "required": [
+                            "id",
+                            "currency",
+                            "preferredLanguage",
+                            "hiddenFriendIds"
+                          ],
                           "additionalProperties": false
                         }
                       },
@@ -65,49 +73,70 @@
                       "type": "object",
                       "properties": {
                         "data": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "name": { "type": ["string", "null"] },
-                              "id": { "type": "number" },
-                              "email": { "type": ["string", "null"] },
-                              "emailVerified": {
-                                "oneOf": [
-                                  { "type": "string", "format": "date-time" },
-                                  { "type": "null" }
-                                ]
-                              },
-                              "deletedAt": {
-                                "oneOf": [
-                                  { "type": "string", "format": "date-time" },
-                                  { "type": "null" }
-                                ]
-                              },
-                              "image": { "type": ["string", "null"] },
-                              "currency": { "type": "string" },
-                              "defaultCurrency": { "type": ["string", "null"] },
-                              "preferredLanguage": { "type": "string" },
-                              "bankingId": { "type": ["string", "null"] },
-                              "obapiProviderId": { "type": ["string", "null"] },
-                              "hiddenFriendIds": { "type": "array", "items": { "type": "number" } }
+                          "oneOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "notificationSubscriptionCount": {
+                                    "type": "null"
+                                  },
+                                  "name": { "type": ["string", "null"] },
+                                  "id": { "type": "number" },
+                                  "deletedAt": {
+                                    "oneOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "image": { "type": ["string", "null"] }
+                                },
+                                "required": [
+                                  "notificationSubscriptionCount",
+                                  "name",
+                                  "id",
+                                  "deletedAt",
+                                  "image"
+                                ],
+                                "additionalProperties": false
+                              }
                             },
-                            "required": [
-                              "name",
-                              "id",
-                              "email",
-                              "emailVerified",
-                              "deletedAt",
-                              "image",
-                              "currency",
-                              "defaultCurrency",
-                              "preferredLanguage",
-                              "bankingId",
-                              "obapiProviderId",
-                              "hiddenFriendIds"
-                            ],
-                            "additionalProperties": false
-                          }
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "notificationSubscriptionCount": {
+                                    "type": "number"
+                                  },
+                                  "name": { "type": ["string", "null"] },
+                                  "id": { "type": "number" },
+                                  "deletedAt": {
+                                    "oneOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "image": { "type": ["string", "null"] }
+                                },
+                                "required": [
+                                  "notificationSubscriptionCount",
+                                  "name",
+                                  "id",
+                                  "deletedAt",
+                                  "image"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          ]
                         }
                       },
                       "required": ["data"]
@@ -153,16 +182,33 @@
                                           "name": { "type": "string" },
                                           "id": { "type": "number" },
                                           "userId": { "type": "number" },
-                                          "image": { "type": ["string", "null"] },
-                                          "defaultCurrency": { "type": ["string", "null"] },
-                                          "createdAt": { "type": "string", "format": "date-time" },
-                                          "updatedAt": { "type": "string", "format": "date-time" },
+                                          "image": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "defaultCurrency": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
+                                          "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           "publicId": { "type": "string" },
-                                          "splitwiseGroupId": { "type": ["string", "null"] },
-                                          "simplifyDebts": { "type": "boolean" },
+                                          "splitwiseGroupId": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "simplifyDebts": {
+                                            "type": "boolean"
+                                          },
                                           "archivedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           }
@@ -189,15 +235,27 @@
                                   "id": { "type": "string" },
                                   "deletedAt": {
                                     "oneOf": [
-                                      { "type": "string", "format": "date-time" },
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       { "type": "null" }
                                     ]
                                   },
                                   "currency": { "type": "string" },
                                   "groupId": { "type": ["number", "null"] },
-                                  "amount": { "type": "integer", "format": "bigint" },
-                                  "createdAt": { "type": "string", "format": "date-time" },
-                                  "updatedAt": { "type": "string", "format": "date-time" },
+                                  "amount": {
+                                    "type": "integer",
+                                    "format": "bigint"
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
                                   "paidBy": { "type": "number" },
                                   "addedBy": { "type": "number" },
                                   "category": { "type": "string" },
@@ -213,13 +271,22 @@
                                       "CURRENCY_CONVERSION"
                                     ]
                                   },
-                                  "expenseDate": { "type": "string", "format": "date-time" },
+                                  "expenseDate": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
                                   "fileKey": { "type": ["string", "null"] },
                                   "deletedBy": { "type": ["number", "null"] },
                                   "updatedBy": { "type": ["number", "null"] },
-                                  "transactionId": { "type": ["string", "null"] },
-                                  "recurrenceId": { "type": ["number", "null"] },
-                                  "conversionToId": { "type": ["string", "null"] }
+                                  "transactionId": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "recurrenceId": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "conversionToId": {
+                                    "type": ["string", "null"]
+                                  }
                                 },
                                 "required": [
                                   "group",
@@ -249,7 +316,10 @@
                             "nextCursor": {
                               "type": "object",
                               "properties": {
-                                "date": { "type": "string", "format": "date-time" },
+                                "date": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "id": { "type": "string" }
                               },
                               "required": ["date", "id"],
@@ -332,11 +402,20 @@
                             "properties": {
                               "friendId": { "type": "number" },
                               "currency": { "type": "string" },
-                              "amount": { "type": "integer", "format": "bigint" },
+                              "amount": {
+                                "type": "integer",
+                                "format": "bigint"
+                              },
                               "groupId": { "type": ["number", "null"] },
                               "groupName": { "type": ["string", "null"] }
                             },
-                            "required": ["friendId", "currency", "amount", "groupId", "groupName"],
+                            "required": [
+                              "friendId",
+                              "currency",
+                              "amount",
+                              "groupId",
+                              "groupName"
+                            ],
                             "additionalProperties": false
                           }
                         }
@@ -393,50 +472,28 @@
                               "properties": {
                                 "defaultSplit": {
                                   "oneOf": [
-                                    { "$ref": "#/components/schemas/SerializedDefaultSplitConfig" },
+                                    {
+                                      "$ref": "#/components/schemas/SerializedDefaultSplitConfig"
+                                    },
                                     { "type": "null" }
                                   ]
                                 },
                                 "name": { "type": ["string", "null"] },
                                 "id": { "type": "number" },
-                                "email": { "type": ["string", "null"] },
-                                "emailVerified": {
-                                  "oneOf": [
-                                    { "type": "string", "format": "date-time" },
-                                    { "type": "null" }
-                                  ]
-                                },
                                 "deletedAt": {
                                   "oneOf": [
                                     { "type": "string", "format": "date-time" },
                                     { "type": "null" }
                                   ]
                                 },
-                                "image": { "type": ["string", "null"] },
-                                "currency": { "type": "string" },
-                                "defaultCurrency": { "type": ["string", "null"] },
-                                "preferredLanguage": { "type": "string" },
-                                "bankingId": { "type": ["string", "null"] },
-                                "obapiProviderId": { "type": ["string", "null"] },
-                                "hiddenFriendIds": {
-                                  "type": "array",
-                                  "items": { "type": "number" }
-                                }
+                                "image": { "type": ["string", "null"] }
                               },
                               "required": [
                                 "defaultSplit",
                                 "name",
                                 "id",
-                                "email",
-                                "emailVerified",
                                 "deletedAt",
-                                "image",
-                                "currency",
-                                "defaultCurrency",
-                                "preferredLanguage",
-                                "bankingId",
-                                "obapiProviderId",
-                                "hiddenFriendIds"
+                                "image"
                               ],
                               "additionalProperties": false
                             },
@@ -472,6 +529,94 @@
             }
           }
         ]
+      }
+    },
+    "/group.create": {
+      "post": {
+        "operationId": "group.create",
+        "tags": ["group"],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "name": { "type": "string" },
+                            "id": { "type": "number" },
+                            "userId": { "type": "number" },
+                            "image": { "type": ["string", "null"] },
+                            "defaultCurrency": { "type": ["string", "null"] },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "publicId": { "type": "string" },
+                            "splitwiseGroupId": { "type": ["string", "null"] },
+                            "simplifyDebts": { "type": "boolean" },
+                            "archivedAt": {
+                              "oneOf": [
+                                { "type": "string", "format": "date-time" },
+                                { "type": "null" }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "id",
+                            "userId",
+                            "image",
+                            "defaultCurrency",
+                            "createdAt",
+                            "updatedAt",
+                            "publicId",
+                            "splitwiseGroupId",
+                            "simplifyDebts",
+                            "archivedAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["data"]
+                    }
+                  },
+                  "required": ["result"]
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "memberIds": {
+                    "type": "array",
+                    "items": { "type": "number" }
+                  }
+                },
+                "required": ["name"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
       }
     },
     "/group.getAllGroups": {
@@ -535,7 +680,9 @@
                                                       "$ref": "#/components/schemas/RecursiveType"
                                                     }
                                                   },
-                                                  { "$ref": "#/components/schemas/JsonArray" },
+                                                  {
+                                                    "$ref": "#/components/schemas/JsonArray"
+                                                  },
                                                   { "type": "boolean" },
                                                   { "type": "null" }
                                                 ]
@@ -561,27 +708,49 @@
                                             "user": {
                                               "type": "object",
                                               "properties": {
-                                                "name": { "type": ["string", "null"] },
+                                                "name": {
+                                                  "type": ["string", "null"]
+                                                },
                                                 "id": { "type": "number" },
-                                                "email": { "type": ["string", "null"] },
+                                                "email": {
+                                                  "type": ["string", "null"]
+                                                },
                                                 "emailVerified": {
                                                   "oneOf": [
-                                                    { "type": "string", "format": "date-time" },
+                                                    {
+                                                      "type": "string",
+                                                      "format": "date-time"
+                                                    },
                                                     { "type": "null" }
                                                   ]
                                                 },
                                                 "deletedAt": {
                                                   "oneOf": [
-                                                    { "type": "string", "format": "date-time" },
+                                                    {
+                                                      "type": "string",
+                                                      "format": "date-time"
+                                                    },
                                                     { "type": "null" }
                                                   ]
                                                 },
-                                                "image": { "type": ["string", "null"] },
-                                                "currency": { "type": "string" },
-                                                "defaultCurrency": { "type": ["string", "null"] },
-                                                "preferredLanguage": { "type": "string" },
-                                                "bankingId": { "type": ["string", "null"] },
-                                                "obapiProviderId": { "type": ["string", "null"] },
+                                                "image": {
+                                                  "type": ["string", "null"]
+                                                },
+                                                "currency": {
+                                                  "type": "string"
+                                                },
+                                                "defaultCurrency": {
+                                                  "type": ["string", "null"]
+                                                },
+                                                "preferredLanguage": {
+                                                  "type": "string"
+                                                },
+                                                "bankingId": {
+                                                  "type": ["string", "null"]
+                                                },
+                                                "obapiProviderId": {
+                                                  "type": ["string", "null"]
+                                                },
                                                 "hiddenFriendIds": {
                                                   "type": "array",
                                                   "items": { "type": "number" }
@@ -606,7 +775,11 @@
                                             "userId": { "type": "number" },
                                             "groupId": { "type": "number" }
                                           },
-                                          "required": ["user", "userId", "groupId"],
+                                          "required": [
+                                            "user",
+                                            "userId",
+                                            "groupId"
+                                          ],
                                           "additionalProperties": false
                                         }
                                       },
@@ -614,15 +787,28 @@
                                       "id": { "type": "number" },
                                       "userId": { "type": "number" },
                                       "image": { "type": ["string", "null"] },
-                                      "defaultCurrency": { "type": ["string", "null"] },
-                                      "createdAt": { "type": "string", "format": "date-time" },
-                                      "updatedAt": { "type": "string", "format": "date-time" },
+                                      "defaultCurrency": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "createdAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      "updatedAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       "publicId": { "type": "string" },
-                                      "splitwiseGroupId": { "type": ["string", "null"] },
+                                      "splitwiseGroupId": {
+                                        "type": ["string", "null"]
+                                      },
                                       "simplifyDebts": { "type": "boolean" },
                                       "archivedAt": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       }
@@ -707,7 +893,9 @@
                                                       "$ref": "#/components/schemas/RecursiveType"
                                                     }
                                                   },
-                                                  { "$ref": "#/components/schemas/JsonArray" },
+                                                  {
+                                                    "$ref": "#/components/schemas/JsonArray"
+                                                  },
                                                   { "type": "boolean" },
                                                   { "type": "null" }
                                                 ]
@@ -733,27 +921,49 @@
                                             "user": {
                                               "type": "object",
                                               "properties": {
-                                                "name": { "type": ["string", "null"] },
+                                                "name": {
+                                                  "type": ["string", "null"]
+                                                },
                                                 "id": { "type": "number" },
-                                                "email": { "type": ["string", "null"] },
+                                                "email": {
+                                                  "type": ["string", "null"]
+                                                },
                                                 "emailVerified": {
                                                   "oneOf": [
-                                                    { "type": "string", "format": "date-time" },
+                                                    {
+                                                      "type": "string",
+                                                      "format": "date-time"
+                                                    },
                                                     { "type": "null" }
                                                   ]
                                                 },
                                                 "deletedAt": {
                                                   "oneOf": [
-                                                    { "type": "string", "format": "date-time" },
+                                                    {
+                                                      "type": "string",
+                                                      "format": "date-time"
+                                                    },
                                                     { "type": "null" }
                                                   ]
                                                 },
-                                                "image": { "type": ["string", "null"] },
-                                                "currency": { "type": "string" },
-                                                "defaultCurrency": { "type": ["string", "null"] },
-                                                "preferredLanguage": { "type": "string" },
-                                                "bankingId": { "type": ["string", "null"] },
-                                                "obapiProviderId": { "type": ["string", "null"] },
+                                                "image": {
+                                                  "type": ["string", "null"]
+                                                },
+                                                "currency": {
+                                                  "type": "string"
+                                                },
+                                                "defaultCurrency": {
+                                                  "type": ["string", "null"]
+                                                },
+                                                "preferredLanguage": {
+                                                  "type": "string"
+                                                },
+                                                "bankingId": {
+                                                  "type": ["string", "null"]
+                                                },
+                                                "obapiProviderId": {
+                                                  "type": ["string", "null"]
+                                                },
                                                 "hiddenFriendIds": {
                                                   "type": "array",
                                                   "items": { "type": "number" }
@@ -778,7 +988,11 @@
                                             "userId": { "type": "number" },
                                             "groupId": { "type": "number" }
                                           },
-                                          "required": ["user", "userId", "groupId"],
+                                          "required": [
+                                            "user",
+                                            "userId",
+                                            "groupId"
+                                          ],
                                           "additionalProperties": false
                                         }
                                       },
@@ -786,15 +1000,28 @@
                                       "id": { "type": "number" },
                                       "userId": { "type": "number" },
                                       "image": { "type": ["string", "null"] },
-                                      "defaultCurrency": { "type": ["string", "null"] },
-                                      "createdAt": { "type": "string", "format": "date-time" },
-                                      "updatedAt": { "type": "string", "format": "date-time" },
+                                      "defaultCurrency": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "createdAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      "updatedAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       "publicId": { "type": "string" },
-                                      "splitwiseGroupId": { "type": ["string", "null"] },
+                                      "splitwiseGroupId": {
+                                        "type": ["string", "null"]
+                                      },
                                       "simplifyDebts": { "type": "boolean" },
                                       "archivedAt": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       }
@@ -859,7 +1086,9 @@
                               "properties": {
                                 "defaultSplit": {
                                   "oneOf": [
-                                    { "$ref": "#/components/schemas/SerializedDefaultSplitConfig" },
+                                    {
+                                      "$ref": "#/components/schemas/SerializedDefaultSplitConfig"
+                                    },
                                     { "type": "null" }
                                   ]
                                 },
@@ -869,8 +1098,14 @@
                                       "type": "object",
                                       "properties": {
                                         "groupId": { "type": "number" },
-                                        "createdAt": { "type": "string", "format": "date-time" },
-                                        "updatedAt": { "type": "string", "format": "date-time" },
+                                        "createdAt": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "updatedAt": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         "splitType": {
                                           "type": "string",
                                           "enum": [
@@ -893,7 +1128,9 @@
                                                 "$ref": "#/components/schemas/RecursiveType"
                                               }
                                             },
-                                            { "$ref": "#/components/schemas/JsonArray" },
+                                            {
+                                              "$ref": "#/components/schemas/JsonArray"
+                                            },
                                             { "type": "boolean" },
                                             { "type": "null" }
                                           ]
@@ -916,7 +1153,10 @@
                                   "items": {
                                     "type": "object",
                                     "properties": {
-                                      "createdAt": { "type": "string", "format": "date-time" }
+                                      "createdAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      }
                                     },
                                     "required": ["createdAt"],
                                     "additionalProperties": false
@@ -930,27 +1170,47 @@
                                       "user": {
                                         "type": "object",
                                         "properties": {
-                                          "name": { "type": ["string", "null"] },
+                                          "name": {
+                                            "type": ["string", "null"]
+                                          },
                                           "id": { "type": "number" },
-                                          "email": { "type": ["string", "null"] },
+                                          "email": {
+                                            "type": ["string", "null"]
+                                          },
                                           "emailVerified": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
-                                          "image": { "type": ["string", "null"] },
+                                          "image": {
+                                            "type": ["string", "null"]
+                                          },
                                           "currency": { "type": "string" },
-                                          "defaultCurrency": { "type": ["string", "null"] },
-                                          "preferredLanguage": { "type": "string" },
-                                          "bankingId": { "type": ["string", "null"] },
-                                          "obapiProviderId": { "type": ["string", "null"] },
+                                          "defaultCurrency": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "preferredLanguage": {
+                                            "type": "string"
+                                          },
+                                          "bankingId": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "obapiProviderId": {
+                                            "type": ["string", "null"]
+                                          },
                                           "hiddenFriendIds": {
                                             "type": "array",
                                             "items": { "type": "number" }
@@ -988,9 +1248,18 @@
                                       "currency": { "type": "string" },
                                       "friendId": { "type": "number" },
                                       "groupId": { "type": ["number", "null"] },
-                                      "amount": { "type": "integer", "format": "bigint" },
-                                      "createdAt": { "type": "string", "format": "date-time" },
-                                      "updatedAt": { "type": "string", "format": "date-time" }
+                                      "amount": {
+                                        "type": "integer",
+                                        "format": "bigint"
+                                      },
+                                      "createdAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      "updatedAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      }
                                     },
                                     "required": [
                                       "userId",
@@ -1008,11 +1277,21 @@
                                 "id": { "type": "number" },
                                 "userId": { "type": "number" },
                                 "image": { "type": ["string", "null"] },
-                                "defaultCurrency": { "type": ["string", "null"] },
-                                "createdAt": { "type": "string", "format": "date-time" },
-                                "updatedAt": { "type": "string", "format": "date-time" },
+                                "defaultCurrency": {
+                                  "type": ["string", "null"]
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "publicId": { "type": "string" },
-                                "splitwiseGroupId": { "type": ["string", "null"] },
+                                "splitwiseGroupId": {
+                                  "type": ["string", "null"]
+                                },
                                 "simplifyDebts": { "type": "boolean" },
                                 "archivedAt": {
                                   "oneOf": [
@@ -1105,7 +1384,10 @@
                                       "type": "object",
                                       "properties": {
                                         "currency": { "type": "string" },
-                                        "amount": { "type": "integer", "format": "bigint" }
+                                        "amount": {
+                                          "type": "integer",
+                                          "format": "bigint"
+                                        }
                                       },
                                       "required": ["currency", "amount"],
                                       "additionalProperties": false
@@ -1119,22 +1401,34 @@
                                       "email": { "type": ["string", "null"] },
                                       "emailVerified": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "deletedAt": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "image": { "type": ["string", "null"] },
                                       "currency": { "type": "string" },
-                                      "defaultCurrency": { "type": ["string", "null"] },
+                                      "defaultCurrency": {
+                                        "type": ["string", "null"]
+                                      },
                                       "preferredLanguage": { "type": "string" },
-                                      "bankingId": { "type": ["string", "null"] },
-                                      "obapiProviderId": { "type": ["string", "null"] },
+                                      "bankingId": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "obapiProviderId": {
+                                        "type": ["string", "null"]
+                                      },
                                       "hiddenFriendIds": {
                                         "type": "array",
                                         "items": { "type": "number" }
@@ -1156,9 +1450,17 @@
                                     ],
                                     "additionalProperties": false
                                   },
-                                  "maxAmount": { "type": "integer", "format": "bigint" }
+                                  "maxAmount": {
+                                    "type": "integer",
+                                    "format": "bigint"
+                                  }
                                 },
-                                "required": ["friendId", "currencies", "friend", "maxAmount"],
+                                "required": [
+                                  "friendId",
+                                  "currencies",
+                                  "friend",
+                                  "maxAmount"
+                                ],
                                 "additionalProperties": false
                               }
                             }
@@ -1210,16 +1512,25 @@
                                           {
                                             "type": "object",
                                             "properties": {
-                                              "name": { "type": ["string", "null"] },
+                                              "name": {
+                                                "type": ["string", "null"]
+                                              },
                                               "id": { "type": "number" },
-                                              "email": { "type": ["string", "null"] },
+                                              "email": {
+                                                "type": ["string", "null"]
+                                              },
                                               "deletedAt": {
                                                 "oneOf": [
-                                                  { "type": "string", "format": "date-time" },
+                                                  {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                  },
                                                   { "type": "null" }
                                                 ]
                                               },
-                                              "image": { "type": ["string", "null"] }
+                                              "image": {
+                                                "type": ["string", "null"]
+                                              }
                                             },
                                             "required": [
                                               "name",
@@ -1236,33 +1547,60 @@
                                       "paidByUser": {
                                         "type": "object",
                                         "properties": {
-                                          "name": { "type": ["string", "null"] },
+                                          "name": {
+                                            "type": ["string", "null"]
+                                          },
                                           "id": { "type": "number" },
-                                          "email": { "type": ["string", "null"] },
+                                          "email": {
+                                            "type": ["string", "null"]
+                                          },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
-                                          "image": { "type": ["string", "null"] }
+                                          "image": {
+                                            "type": ["string", "null"]
+                                          }
                                         },
-                                        "required": ["name", "id", "email", "deletedAt", "image"],
+                                        "required": [
+                                          "name",
+                                          "id",
+                                          "email",
+                                          "deletedAt",
+                                          "image"
+                                        ],
                                         "additionalProperties": false
                                       },
                                       "name": { "type": "string" },
                                       "id": { "type": "string" },
                                       "deletedAt": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "currency": { "type": "string" },
                                       "groupId": { "type": ["number", "null"] },
-                                      "amount": { "type": "integer", "format": "bigint" },
-                                      "createdAt": { "type": "string", "format": "date-time" },
-                                      "updatedAt": { "type": "string", "format": "date-time" },
+                                      "amount": {
+                                        "type": "integer",
+                                        "format": "bigint"
+                                      },
+                                      "createdAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      "updatedAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       "paidBy": { "type": "number" },
                                       "addedBy": { "type": "number" },
                                       "category": { "type": "string" },
@@ -1278,13 +1616,26 @@
                                           "CURRENCY_CONVERSION"
                                         ]
                                       },
-                                      "expenseDate": { "type": "string", "format": "date-time" },
+                                      "expenseDate": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       "fileKey": { "type": ["string", "null"] },
-                                      "deletedBy": { "type": ["number", "null"] },
-                                      "updatedBy": { "type": ["number", "null"] },
-                                      "transactionId": { "type": ["string", "null"] },
-                                      "recurrenceId": { "type": ["number", "null"] },
-                                      "conversionToId": { "type": ["string", "null"] }
+                                      "deletedBy": {
+                                        "type": ["number", "null"]
+                                      },
+                                      "updatedBy": {
+                                        "type": ["number", "null"]
+                                      },
+                                      "transactionId": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "recurrenceId": {
+                                        "type": ["number", "null"]
+                                      },
+                                      "conversionToId": {
+                                        "type": ["string", "null"]
+                                      }
                                     },
                                     "required": [
                                       "deletedByUser",
@@ -1312,17 +1663,28 @@
                                     "additionalProperties": false
                                   },
                                   "userId": { "type": "number" },
-                                  "amount": { "type": "integer", "format": "bigint" },
+                                  "amount": {
+                                    "type": "integer",
+                                    "format": "bigint"
+                                  },
                                   "expenseId": { "type": "string" }
                                 },
-                                "required": ["expense", "userId", "amount", "expenseId"],
+                                "required": [
+                                  "expense",
+                                  "userId",
+                                  "amount",
+                                  "expenseId"
+                                ],
                                 "additionalProperties": false
                               }
                             },
                             "nextCursor": {
                               "type": "object",
                               "properties": {
-                                "date": { "type": "string", "format": "date-time" },
+                                "date": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "id": { "type": "string" }
                               },
                               "required": ["date", "id"],
@@ -1416,7 +1778,11 @@
                                           "id": { "type": "number" },
                                           "simplifyDebts": { "type": "boolean" }
                                         },
-                                        "required": ["name", "id", "simplifyDebts"],
+                                        "required": [
+                                          "name",
+                                          "id",
+                                          "simplifyDebts"
+                                        ],
                                         "additionalProperties": false
                                       },
                                       { "type": "null" }
@@ -1428,10 +1794,17 @@
                                       "type": "object",
                                       "properties": {
                                         "userId": { "type": "number" },
-                                        "amount": { "type": "integer", "format": "bigint" },
+                                        "amount": {
+                                          "type": "integer",
+                                          "format": "bigint"
+                                        },
                                         "expenseId": { "type": "string" }
                                       },
-                                      "required": ["userId", "amount", "expenseId"],
+                                      "required": [
+                                        "userId",
+                                        "amount",
+                                        "expenseId"
+                                      ],
                                       "additionalProperties": false
                                     }
                                   },
@@ -1444,15 +1817,29 @@
                                           "id": { "type": "string" },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
                                           "currency": { "type": "string" },
-                                          "groupId": { "type": ["number", "null"] },
-                                          "amount": { "type": "integer", "format": "bigint" },
-                                          "createdAt": { "type": "string", "format": "date-time" },
-                                          "updatedAt": { "type": "string", "format": "date-time" },
+                                          "groupId": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "amount": {
+                                            "type": "integer",
+                                            "format": "bigint"
+                                          },
+                                          "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
+                                          "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           "paidBy": { "type": "number" },
                                           "addedBy": { "type": "number" },
                                           "category": { "type": "string" },
@@ -1472,12 +1859,24 @@
                                             "type": "string",
                                             "format": "date-time"
                                           },
-                                          "fileKey": { "type": ["string", "null"] },
-                                          "deletedBy": { "type": ["number", "null"] },
-                                          "updatedBy": { "type": ["number", "null"] },
-                                          "transactionId": { "type": ["string", "null"] },
-                                          "recurrenceId": { "type": ["number", "null"] },
-                                          "conversionToId": { "type": ["string", "null"] }
+                                          "fileKey": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "deletedBy": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "updatedBy": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "transactionId": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "recurrenceId": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "conversionToId": {
+                                            "type": ["string", "null"]
+                                          }
                                         },
                                         "required": [
                                           "name",
@@ -1513,22 +1912,34 @@
                                       "email": { "type": ["string", "null"] },
                                       "emailVerified": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "deletedAt": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "image": { "type": ["string", "null"] },
                                       "currency": { "type": "string" },
-                                      "defaultCurrency": { "type": ["string", "null"] },
+                                      "defaultCurrency": {
+                                        "type": ["string", "null"]
+                                      },
                                       "preferredLanguage": { "type": "string" },
-                                      "bankingId": { "type": ["string", "null"] },
-                                      "obapiProviderId": { "type": ["string", "null"] },
+                                      "bankingId": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "obapiProviderId": {
+                                        "type": ["string", "null"]
+                                      },
                                       "hiddenFriendIds": {
                                         "type": "array",
                                         "items": { "type": "number" }
@@ -1554,15 +1965,27 @@
                                   "id": { "type": "string" },
                                   "deletedAt": {
                                     "oneOf": [
-                                      { "type": "string", "format": "date-time" },
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       { "type": "null" }
                                     ]
                                   },
                                   "currency": { "type": "string" },
                                   "groupId": { "type": ["number", "null"] },
-                                  "amount": { "type": "integer", "format": "bigint" },
-                                  "createdAt": { "type": "string", "format": "date-time" },
-                                  "updatedAt": { "type": "string", "format": "date-time" },
+                                  "amount": {
+                                    "type": "integer",
+                                    "format": "bigint"
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
                                   "paidBy": { "type": "number" },
                                   "addedBy": { "type": "number" },
                                   "category": { "type": "string" },
@@ -1578,13 +2001,22 @@
                                       "CURRENCY_CONVERSION"
                                     ]
                                   },
-                                  "expenseDate": { "type": "string", "format": "date-time" },
+                                  "expenseDate": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
                                   "fileKey": { "type": ["string", "null"] },
                                   "deletedBy": { "type": ["number", "null"] },
                                   "updatedBy": { "type": ["number", "null"] },
-                                  "transactionId": { "type": ["string", "null"] },
-                                  "recurrenceId": { "type": ["number", "null"] },
-                                  "conversionToId": { "type": ["string", "null"] }
+                                  "transactionId": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "recurrenceId": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "conversionToId": {
+                                    "type": ["string", "null"]
+                                  }
                                 },
                                 "required": [
                                   "group",
@@ -1617,7 +2049,10 @@
                             "nextCursor": {
                               "type": "object",
                               "properties": {
-                                "date": { "type": "string", "format": "date-time" },
+                                "date": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "id": { "type": "string" }
                               },
                               "required": ["date", "id"],
@@ -1710,10 +2145,17 @@
                                       "type": "object",
                                       "properties": {
                                         "userId": { "type": "number" },
-                                        "amount": { "type": "integer", "format": "bigint" },
+                                        "amount": {
+                                          "type": "integer",
+                                          "format": "bigint"
+                                        },
                                         "expenseId": { "type": "string" }
                                       },
-                                      "required": ["userId", "amount", "expenseId"],
+                                      "required": [
+                                        "userId",
+                                        "amount",
+                                        "expenseId"
+                                      ],
                                       "additionalProperties": false
                                     }
                                   },
@@ -1722,27 +2164,47 @@
                                       {
                                         "type": "object",
                                         "properties": {
-                                          "name": { "type": ["string", "null"] },
+                                          "name": {
+                                            "type": ["string", "null"]
+                                          },
                                           "id": { "type": "number" },
-                                          "email": { "type": ["string", "null"] },
+                                          "email": {
+                                            "type": ["string", "null"]
+                                          },
                                           "emailVerified": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
-                                          "image": { "type": ["string", "null"] },
+                                          "image": {
+                                            "type": ["string", "null"]
+                                          },
                                           "currency": { "type": "string" },
-                                          "defaultCurrency": { "type": ["string", "null"] },
-                                          "preferredLanguage": { "type": "string" },
-                                          "bankingId": { "type": ["string", "null"] },
-                                          "obapiProviderId": { "type": ["string", "null"] },
+                                          "defaultCurrency": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "preferredLanguage": {
+                                            "type": "string"
+                                          },
+                                          "bankingId": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "obapiProviderId": {
+                                            "type": ["string", "null"]
+                                          },
                                           "hiddenFriendIds": {
                                             "type": "array",
                                             "items": { "type": "number" }
@@ -1776,15 +2238,29 @@
                                           "id": { "type": "string" },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
                                           "currency": { "type": "string" },
-                                          "groupId": { "type": ["number", "null"] },
-                                          "amount": { "type": "integer", "format": "bigint" },
-                                          "createdAt": { "type": "string", "format": "date-time" },
-                                          "updatedAt": { "type": "string", "format": "date-time" },
+                                          "groupId": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "amount": {
+                                            "type": "integer",
+                                            "format": "bigint"
+                                          },
+                                          "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
+                                          "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           "paidBy": { "type": "number" },
                                           "addedBy": { "type": "number" },
                                           "category": { "type": "string" },
@@ -1804,12 +2280,24 @@
                                             "type": "string",
                                             "format": "date-time"
                                           },
-                                          "fileKey": { "type": ["string", "null"] },
-                                          "deletedBy": { "type": ["number", "null"] },
-                                          "updatedBy": { "type": ["number", "null"] },
-                                          "transactionId": { "type": ["string", "null"] },
-                                          "recurrenceId": { "type": ["number", "null"] },
-                                          "conversionToId": { "type": ["string", "null"] }
+                                          "fileKey": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "deletedBy": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "updatedBy": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "transactionId": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "recurrenceId": {
+                                            "type": ["number", "null"]
+                                          },
+                                          "conversionToId": {
+                                            "type": ["string", "null"]
+                                          }
                                         },
                                         "required": [
                                           "name",
@@ -1845,22 +2333,34 @@
                                       "email": { "type": ["string", "null"] },
                                       "emailVerified": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "deletedAt": {
                                         "oneOf": [
-                                          { "type": "string", "format": "date-time" },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
                                           { "type": "null" }
                                         ]
                                       },
                                       "image": { "type": ["string", "null"] },
                                       "currency": { "type": "string" },
-                                      "defaultCurrency": { "type": ["string", "null"] },
+                                      "defaultCurrency": {
+                                        "type": ["string", "null"]
+                                      },
                                       "preferredLanguage": { "type": "string" },
-                                      "bankingId": { "type": ["string", "null"] },
-                                      "obapiProviderId": { "type": ["string", "null"] },
+                                      "bankingId": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "obapiProviderId": {
+                                        "type": ["string", "null"]
+                                      },
                                       "hiddenFriendIds": {
                                         "type": "array",
                                         "items": { "type": "number" }
@@ -1886,15 +2386,27 @@
                                   "id": { "type": "string" },
                                   "deletedAt": {
                                     "oneOf": [
-                                      { "type": "string", "format": "date-time" },
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       { "type": "null" }
                                     ]
                                   },
                                   "currency": { "type": "string" },
                                   "groupId": { "type": ["number", "null"] },
-                                  "amount": { "type": "integer", "format": "bigint" },
-                                  "createdAt": { "type": "string", "format": "date-time" },
-                                  "updatedAt": { "type": "string", "format": "date-time" },
+                                  "amount": {
+                                    "type": "integer",
+                                    "format": "bigint"
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
                                   "paidBy": { "type": "number" },
                                   "addedBy": { "type": "number" },
                                   "category": { "type": "string" },
@@ -1910,13 +2422,22 @@
                                       "CURRENCY_CONVERSION"
                                     ]
                                   },
-                                  "expenseDate": { "type": "string", "format": "date-time" },
+                                  "expenseDate": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
                                   "fileKey": { "type": ["string", "null"] },
                                   "deletedBy": { "type": ["number", "null"] },
                                   "updatedBy": { "type": ["number", "null"] },
-                                  "transactionId": { "type": ["string", "null"] },
-                                  "recurrenceId": { "type": ["number", "null"] },
-                                  "conversionToId": { "type": ["string", "null"] }
+                                  "transactionId": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "recurrenceId": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "conversionToId": {
+                                    "type": ["string", "null"]
+                                  }
                                 },
                                 "required": [
                                   "expenseParticipants",
@@ -1949,7 +2470,10 @@
                             "nextCursor": {
                               "type": "object",
                               "properties": {
-                                "date": { "type": "string", "format": "date-time" },
+                                "date": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "id": { "type": "string" }
                               },
                               "required": ["date", "id"],
@@ -2042,15 +2566,28 @@
                                         "id": { "type": "number" },
                                         "userId": { "type": "number" },
                                         "image": { "type": ["string", "null"] },
-                                        "defaultCurrency": { "type": ["string", "null"] },
-                                        "createdAt": { "type": "string", "format": "date-time" },
-                                        "updatedAt": { "type": "string", "format": "date-time" },
+                                        "defaultCurrency": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "createdAt": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "updatedAt": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         "publicId": { "type": "string" },
-                                        "splitwiseGroupId": { "type": ["string", "null"] },
+                                        "splitwiseGroupId": {
+                                          "type": ["string", "null"]
+                                        },
                                         "simplifyDebts": { "type": "boolean" },
                                         "archivedAt": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         }
@@ -2081,22 +2618,40 @@
                                       "createdBy": {
                                         "type": "object",
                                         "properties": {
-                                          "name": { "type": ["string", "null"] },
+                                          "name": {
+                                            "type": ["string", "null"]
+                                          },
                                           "id": { "type": "number" },
-                                          "email": { "type": ["string", "null"] },
+                                          "email": {
+                                            "type": ["string", "null"]
+                                          },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
-                                          "image": { "type": ["string", "null"] }
+                                          "image": {
+                                            "type": ["string", "null"]
+                                          }
                                         },
-                                        "required": ["name", "id", "email", "deletedAt", "image"],
+                                        "required": [
+                                          "name",
+                                          "id",
+                                          "email",
+                                          "deletedAt",
+                                          "image"
+                                        ],
                                         "additionalProperties": false
                                       },
                                       "id": { "type": "string" },
-                                      "createdAt": { "type": "string", "format": "date-time" },
+                                      "createdAt": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
                                       "note": { "type": "string" },
                                       "createdById": { "type": "number" },
                                       "expenseId": { "type": "string" }
@@ -2120,27 +2675,47 @@
                                       "user": {
                                         "type": "object",
                                         "properties": {
-                                          "name": { "type": ["string", "null"] },
+                                          "name": {
+                                            "type": ["string", "null"]
+                                          },
                                           "id": { "type": "number" },
-                                          "email": { "type": ["string", "null"] },
+                                          "email": {
+                                            "type": ["string", "null"]
+                                          },
                                           "emailVerified": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
                                           "deletedAt": {
                                             "oneOf": [
-                                              { "type": "string", "format": "date-time" },
+                                              {
+                                                "type": "string",
+                                                "format": "date-time"
+                                              },
                                               { "type": "null" }
                                             ]
                                           },
-                                          "image": { "type": ["string", "null"] },
+                                          "image": {
+                                            "type": ["string", "null"]
+                                          },
                                           "currency": { "type": "string" },
-                                          "defaultCurrency": { "type": ["string", "null"] },
-                                          "preferredLanguage": { "type": "string" },
-                                          "bankingId": { "type": ["string", "null"] },
-                                          "obapiProviderId": { "type": ["string", "null"] },
+                                          "defaultCurrency": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "preferredLanguage": {
+                                            "type": "string"
+                                          },
+                                          "bankingId": {
+                                            "type": ["string", "null"]
+                                          },
+                                          "obapiProviderId": {
+                                            "type": ["string", "null"]
+                                          },
                                           "hiddenFriendIds": {
                                             "type": "array",
                                             "items": { "type": "number" }
@@ -2163,10 +2738,18 @@
                                         "additionalProperties": false
                                       },
                                       "userId": { "type": "number" },
-                                      "amount": { "type": "integer", "format": "bigint" },
+                                      "amount": {
+                                        "type": "integer",
+                                        "format": "bigint"
+                                      },
                                       "expenseId": { "type": "string" }
                                     },
-                                    "required": ["user", "userId", "amount", "expenseId"],
+                                    "required": [
+                                      "user",
+                                      "userId",
+                                      "amount",
+                                      "expenseId"
+                                    ],
                                     "additionalProperties": false
                                   }
                                 },
@@ -2178,22 +2761,32 @@
                                     "email": { "type": ["string", "null"] },
                                     "emailVerified": {
                                       "oneOf": [
-                                        { "type": "string", "format": "date-time" },
+                                        {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         { "type": "null" }
                                       ]
                                     },
                                     "deletedAt": {
                                       "oneOf": [
-                                        { "type": "string", "format": "date-time" },
+                                        {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         { "type": "null" }
                                       ]
                                     },
                                     "image": { "type": ["string", "null"] },
                                     "currency": { "type": "string" },
-                                    "defaultCurrency": { "type": ["string", "null"] },
+                                    "defaultCurrency": {
+                                      "type": ["string", "null"]
+                                    },
                                     "preferredLanguage": { "type": "string" },
                                     "bankingId": { "type": ["string", "null"] },
-                                    "obapiProviderId": { "type": ["string", "null"] },
+                                    "obapiProviderId": {
+                                      "type": ["string", "null"]
+                                    },
                                     "hiddenFriendIds": {
                                       "type": "array",
                                       "items": { "type": "number" }
@@ -2225,22 +2818,36 @@
                                         "email": { "type": ["string", "null"] },
                                         "emailVerified": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         },
                                         "deletedAt": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         },
                                         "image": { "type": ["string", "null"] },
                                         "currency": { "type": "string" },
-                                        "defaultCurrency": { "type": ["string", "null"] },
-                                        "preferredLanguage": { "type": "string" },
-                                        "bankingId": { "type": ["string", "null"] },
-                                        "obapiProviderId": { "type": ["string", "null"] },
+                                        "defaultCurrency": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "preferredLanguage": {
+                                          "type": "string"
+                                        },
+                                        "bankingId": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "obapiProviderId": {
+                                          "type": ["string", "null"]
+                                        },
                                         "hiddenFriendIds": {
                                           "type": "array",
                                           "items": { "type": "number" }
@@ -2278,30 +2885,54 @@
                                               "user": {
                                                 "type": "object",
                                                 "properties": {
-                                                  "name": { "type": ["string", "null"] },
+                                                  "name": {
+                                                    "type": ["string", "null"]
+                                                  },
                                                   "id": { "type": "number" },
-                                                  "email": { "type": ["string", "null"] },
+                                                  "email": {
+                                                    "type": ["string", "null"]
+                                                  },
                                                   "emailVerified": {
                                                     "oneOf": [
-                                                      { "type": "string", "format": "date-time" },
+                                                      {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                      },
                                                       { "type": "null" }
                                                     ]
                                                   },
                                                   "deletedAt": {
                                                     "oneOf": [
-                                                      { "type": "string", "format": "date-time" },
+                                                      {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                      },
                                                       { "type": "null" }
                                                     ]
                                                   },
-                                                  "image": { "type": ["string", "null"] },
-                                                  "currency": { "type": "string" },
-                                                  "defaultCurrency": { "type": ["string", "null"] },
-                                                  "preferredLanguage": { "type": "string" },
-                                                  "bankingId": { "type": ["string", "null"] },
-                                                  "obapiProviderId": { "type": ["string", "null"] },
+                                                  "image": {
+                                                    "type": ["string", "null"]
+                                                  },
+                                                  "currency": {
+                                                    "type": "string"
+                                                  },
+                                                  "defaultCurrency": {
+                                                    "type": ["string", "null"]
+                                                  },
+                                                  "preferredLanguage": {
+                                                    "type": "string"
+                                                  },
+                                                  "bankingId": {
+                                                    "type": ["string", "null"]
+                                                  },
+                                                  "obapiProviderId": {
+                                                    "type": ["string", "null"]
+                                                  },
                                                   "hiddenFriendIds": {
                                                     "type": "array",
-                                                    "items": { "type": "number" }
+                                                    "items": {
+                                                      "type": "number"
+                                                    }
                                                   }
                                                 },
                                                 "required": [
@@ -2321,10 +2952,18 @@
                                                 "additionalProperties": false
                                               },
                                               "userId": { "type": "number" },
-                                              "amount": { "type": "integer", "format": "bigint" },
+                                              "amount": {
+                                                "type": "integer",
+                                                "format": "bigint"
+                                              },
                                               "expenseId": { "type": "string" }
                                             },
-                                            "required": ["user", "userId", "amount", "expenseId"],
+                                            "required": [
+                                              "user",
+                                              "userId",
+                                              "amount",
+                                              "expenseId"
+                                            ],
                                             "additionalProperties": false
                                           }
                                         },
@@ -2332,15 +2971,29 @@
                                         "id": { "type": "string" },
                                         "deletedAt": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         },
                                         "currency": { "type": "string" },
-                                        "groupId": { "type": ["number", "null"] },
-                                        "amount": { "type": "integer", "format": "bigint" },
-                                        "createdAt": { "type": "string", "format": "date-time" },
-                                        "updatedAt": { "type": "string", "format": "date-time" },
+                                        "groupId": {
+                                          "type": ["number", "null"]
+                                        },
+                                        "amount": {
+                                          "type": "integer",
+                                          "format": "bigint"
+                                        },
+                                        "createdAt": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "updatedAt": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         "paidBy": { "type": "number" },
                                         "addedBy": { "type": "number" },
                                         "category": { "type": "string" },
@@ -2356,13 +3009,28 @@
                                             "CURRENCY_CONVERSION"
                                           ]
                                         },
-                                        "expenseDate": { "type": "string", "format": "date-time" },
-                                        "fileKey": { "type": ["string", "null"] },
-                                        "deletedBy": { "type": ["number", "null"] },
-                                        "updatedBy": { "type": ["number", "null"] },
-                                        "transactionId": { "type": ["string", "null"] },
-                                        "recurrenceId": { "type": ["number", "null"] },
-                                        "conversionToId": { "type": ["string", "null"] }
+                                        "expenseDate": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "fileKey": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "deletedBy": {
+                                          "type": ["number", "null"]
+                                        },
+                                        "updatedBy": {
+                                          "type": ["number", "null"]
+                                        },
+                                        "transactionId": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "recurrenceId": {
+                                          "type": ["number", "null"]
+                                        },
+                                        "conversionToId": {
+                                          "type": ["string", "null"]
+                                        }
                                       },
                                       "required": [
                                         "expenseParticipants",
@@ -2399,22 +3067,32 @@
                                     "email": { "type": ["string", "null"] },
                                     "emailVerified": {
                                       "oneOf": [
-                                        { "type": "string", "format": "date-time" },
+                                        {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         { "type": "null" }
                                       ]
                                     },
                                     "deletedAt": {
                                       "oneOf": [
-                                        { "type": "string", "format": "date-time" },
+                                        {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
                                         { "type": "null" }
                                       ]
                                     },
                                     "image": { "type": ["string", "null"] },
                                     "currency": { "type": "string" },
-                                    "defaultCurrency": { "type": ["string", "null"] },
+                                    "defaultCurrency": {
+                                      "type": ["string", "null"]
+                                    },
                                     "preferredLanguage": { "type": "string" },
                                     "bankingId": { "type": ["string", "null"] },
-                                    "obapiProviderId": { "type": ["string", "null"] },
+                                    "obapiProviderId": {
+                                      "type": ["string", "null"]
+                                    },
                                     "hiddenFriendIds": {
                                       "type": "array",
                                       "items": { "type": "number" }
@@ -2453,11 +3131,17 @@
                                         "id": { "type": "number" },
                                         "lastOccurrenceDate": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         },
-                                        "jobId": { "type": "integer", "format": "bigint" },
+                                        "jobId": {
+                                          "type": "integer",
+                                          "format": "bigint"
+                                        },
                                         "notified": { "type": "boolean" }
                                       },
                                       "required": [
@@ -2482,22 +3166,36 @@
                                         "email": { "type": ["string", "null"] },
                                         "emailVerified": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         },
                                         "deletedAt": {
                                           "oneOf": [
-                                            { "type": "string", "format": "date-time" },
+                                            {
+                                              "type": "string",
+                                              "format": "date-time"
+                                            },
                                             { "type": "null" }
                                           ]
                                         },
                                         "image": { "type": ["string", "null"] },
                                         "currency": { "type": "string" },
-                                        "defaultCurrency": { "type": ["string", "null"] },
-                                        "preferredLanguage": { "type": "string" },
-                                        "bankingId": { "type": ["string", "null"] },
-                                        "obapiProviderId": { "type": ["string", "null"] },
+                                        "defaultCurrency": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "preferredLanguage": {
+                                          "type": "string"
+                                        },
+                                        "bankingId": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "obapiProviderId": {
+                                          "type": ["string", "null"]
+                                        },
                                         "hiddenFriendIds": {
                                           "type": "array",
                                           "items": { "type": "number" }
@@ -2532,9 +3230,18 @@
                                 },
                                 "currency": { "type": "string" },
                                 "groupId": { "type": ["number", "null"] },
-                                "amount": { "type": "integer", "format": "bigint" },
-                                "createdAt": { "type": "string", "format": "date-time" },
-                                "updatedAt": { "type": "string", "format": "date-time" },
+                                "amount": {
+                                  "type": "integer",
+                                  "format": "bigint"
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "paidBy": { "type": "number" },
                                 "addedBy": { "type": "number" },
                                 "category": { "type": "string" },
@@ -2550,7 +3257,10 @@
                                     "CURRENCY_CONVERSION"
                                   ]
                                 },
-                                "expenseDate": { "type": "string", "format": "date-time" },
+                                "expenseDate": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
                                 "fileKey": { "type": ["string", "null"] },
                                 "deletedBy": { "type": ["number", "null"] },
                                 "updatedBy": { "type": ["number", "null"] },
@@ -2717,7 +3427,10 @@
                     "conversionToId": { "type": "string" },
                     "cronExpression": { "type": "string" },
                     "expenseDate": {
-                      "oneOf": [{ "type": "string" }, { "type": "string", "format": "date-time" }]
+                      "oneOf": [
+                        { "type": "string" },
+                        { "type": "string", "format": "date-time" }
+                      ]
                     }
                   },
                   "required": [
@@ -2750,7 +3463,9 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "properties": { "file": { "type": "string", "format": "binary" } },
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                },
                 "required": ["file"]
               }
             }
@@ -2763,7 +3478,9 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": { "key": { "type": "string", "examples": ["1/0d9c…-….webp"] } },
+                  "properties": {
+                    "key": { "type": "string", "examples": ["1/0d9c…-….webp"] }
+                  },
                   "required": ["key"]
                 }
               }
@@ -2826,8 +3543,14 @@
       "SerializedDefaultSplitConfig": {
         "type": "object",
         "properties": {
-          "splitType": { "type": "string", "enum": ["EQUAL", "PERCENTAGE", "SHARE"] },
-          "shares": { "type": "object", "additionalProperties": { "type": "string" } }
+          "splitType": {
+            "type": "string",
+            "enum": ["EQUAL", "PERCENTAGE", "SHARE"]
+          },
+          "shares": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
         },
         "required": ["splitType", "shares"],
         "additionalProperties": false
@@ -2838,7 +3561,9 @@
           { "type": "number" },
           {
             "type": "object",
-            "additionalProperties": { "$ref": "#/components/schemas/RecursiveType" }
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RecursiveType"
+            }
           },
           { "$ref": "#/components/schemas/JsonArray" },
           { "type": "boolean" },
@@ -2957,7 +3682,9 @@
                       "properties": {
                         "zodError": {
                           "oneOf": [
-                            { "$ref": "#/components/schemas/$ZodFlattenedError" },
+                            {
+                              "$ref": "#/components/schemas/$ZodFlattenedError"
+                            },
                             { "type": "null" }
                           ]
                         },
@@ -2992,15 +3719,21 @@
                         "path": { "type": "string" },
                         "stack": { "type": "string" }
                       },
-                      "required": ["zodError", "appErrorCode", "code", "httpStatus"],
+                      "required": [
+                        "zodError",
+                        "appErrorCode",
+                        "code",
+                        "httpStatus"
+                      ],
                       "additionalProperties": false
                     },
                     "message": { "type": "string" },
                     "code": {
                       "type": "number",
                       "enum": [
-                        -32700, -32600, -32603, -32001, -32002, -32003, -32004, -32005, -32008,
-                        -32009, -32012, -32013, -32015, -32022, -32028, -32029, -32099
+                        -32700, -32600, -32603, -32001, -32002, -32003, -32004,
+                        -32005, -32008, -32009, -32012, -32013, -32015, -32022,
+                        -32028, -32029, -32099
                       ]
                     }
                   },

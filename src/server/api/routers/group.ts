@@ -28,17 +28,22 @@ import {
  */
 export const groupMethods = {
   create: protectedProcedure
-    .input(z.object({ name: z.string().min(1) }))
+    .input(
+      z.object({
+        name: z.string().min(1),
+        memberIds: z.array(z.number().int().positive()).max(50).optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
+      const ownerId = ctx.session.user.id;
+      const memberIds = [...new Set([ownerId, ...(input.memberIds ?? [])])];
       const group = await ctx.db.group.create({
         data: {
           name: input.name,
           publicId: nanoid(),
-          userId: ctx.session.user.id,
+          userId: ownerId,
           groupUsers: {
-            create: {
-              userId: ctx.session.user.id,
-            },
+            create: memberIds.map((userId) => ({ userId })),
           },
         },
       });

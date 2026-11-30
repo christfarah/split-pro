@@ -37,6 +37,7 @@ All requests go to `https://<your-host>/api/v1/<endpoint>`, e.g.
 | `user.getOwnExpenses`           | GET    | Expenses paid by you **(paginated)**            |
 | `user.getBalancesWithFriend`    | GET    | Per-group balances with a friend                |
 | `user.getFriend`                | GET    | Friend profile + default split                  |
+| `group.create`                  | POST   | Create a group with optional initial members    |
 | `group.getAllGroups`            | GET    | All groups you belong to                        |
 | `group.getGroupDetails`         | GET    | Single group with members and balances          |
 | `expense.getBalances`           | GET    | Per-friend balances across all groups           |

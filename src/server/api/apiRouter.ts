@@ -24,6 +24,7 @@ export const apiRouter = createApiTRPCRouter({
     getFriend: userMethods.getFriend,
   }),
   group: createApiTRPCRouter({
+    create: groupMethods.create,
     getAllGroups: groupMethods.getAllGroups,
     getGroupDetails: groupMethods.getGroupDetails,
   }),
