@@ -1,5 +1,4 @@
 import i18nConfig from '@/next-i18next.config.js';
-import { SerwistProvider } from '@serwist/turbopack/react';
 import { clsx } from 'clsx';
 import { type Session } from 'next-auth';
 import { SessionProvider, useSession } from 'next-auth/react';
@@ -117,43 +116,42 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
         <meta property="og:url" content={baseUrl} />
         <meta property="og:image" content={`${baseUrl}/og_banner.png`} />
       </Head>
-      <SerwistProvider
-        swUrl={`/serwist/sw.js?v=${encodeURIComponent(process.env.NEXT_PUBLIC_APP_VERSION ?? '1')}`}
-        options={serviceWorkerOptions}
-        cacheOnNavigation={false}
-      >
-        <RefreshServiceWorkerOnResume />
-        <SessionProvider session={session}>
-          <CurrencyHelpersProvider>
-            <ThemeProvider attribute="class" defaultTheme="dark">
-              <Toaster toastOptions={toastOptions} />
-              {Component.auth ? (
-                <Auth pageProps={pageProps} Page={Component} />
-              ) : (
-                <Component {...pageProps} />
-              )}{' '}
-            </ThemeProvider>
-          </CurrencyHelpersProvider>
-        </SessionProvider>
-      </SerwistProvider>
+      <RegisterNotificationWorker />
+      <SessionProvider session={session}>
+        <CurrencyHelpersProvider>
+          <ThemeProvider attribute="class" defaultTheme="dark">
+            <Toaster toastOptions={toastOptions} />
+            {Component.auth ? (
+              <Auth pageProps={pageProps} Page={Component} />
+            ) : (
+              <Component {...pageProps} />
+            )}{' '}
+          </ThemeProvider>
+        </CurrencyHelpersProvider>
+      </SessionProvider>
     </main>
   );
 };
 
-const serviceWorkerOptions = { updateViaCache: 'none' } as const;
-
-const RefreshServiceWorkerOnResume = () => {
+const RegisterNotificationWorker = () => {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) {
       return;
     }
+    let lastCheck = Date.now();
+    void navigator.serviceWorker
+      .register('/serwist/sw.js', { scope: '/', updateViaCache: 'none' })
+      .catch(() => {});
+
     const updateWorker = () => {
-      if (!document.hidden && navigator.onLine) {
-        void navigator.serviceWorker
-          .getRegistration()
-          .then((registration) => registration?.update())
-          .catch(() => {});
+      if (document.hidden || !navigator.onLine || Date.now() - lastCheck < 60_000) {
+        return;
       }
+      lastCheck = Date.now();
+      void navigator.serviceWorker
+        .getRegistration()
+        .then((registration) => registration?.update())
+        .catch(() => {});
     };
     document.addEventListener('visibilitychange', updateWorker);
     return () => document.removeEventListener('visibilitychange', updateWorker);

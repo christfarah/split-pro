@@ -1,3 +1,4 @@
+import i18nConfig from '@/next-i18next.config.js';
 import { type NextRequest, NextResponse } from 'next/server';
 
 const PUBLIC_FILE = /\.(.*)$/;
@@ -18,11 +19,16 @@ export function proxy(req: NextRequest) {
   }
 
   if (req.nextUrl.locale === 'default') {
-    const locale = req.cookies.get('NEXT_LOCALE')?.value ?? 'en';
+    const preferred = req.cookies.get('NEXT_LOCALE')?.value;
+    const destination = req.nextUrl.clone();
+    destination.locale =
+      i18nConfig.i18n?.locales.find((locale) => locale !== 'default' && locale === preferred) ?? 'en';
 
-    return NextResponse.redirect(
-      new URL(`/${locale}${req.nextUrl.pathname}${req.nextUrl.search}`, req.url),
-    );
+    // The Home Screen shortcut starts here. Keep its initial navigation on the same URL.
+    if (req.nextUrl.pathname === '/balances') {
+      return NextResponse.rewrite(destination);
+    }
+    return NextResponse.redirect(destination);
   }
 
   return undefined;

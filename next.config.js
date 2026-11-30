@@ -1,4 +1,3 @@
-import { withSerwist } from '@serwist/turbopack';
 import i18nConfig from './next-i18next.config.js';
 import { fileURLToPath } from 'node:url';
 import { createJiti } from 'jiti';
@@ -45,4 +44,4 @@ const nextConfig = {
   },
 };
 
-export default withSerwist(nextConfig);
+export default nextConfig;

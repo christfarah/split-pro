@@ -1,5 +1,6 @@
 import { ArrowUpOnSquareIcon } from '@heroicons/react/24/outline';
 import { Download, PlusIcon } from 'lucide-react';
+import { type GetServerSideProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -13,7 +14,8 @@ import { useIsPwa } from '~/hooks/useIsPwa';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
-import { withI18nStaticProps } from '~/utils/i18n/server';
+import { getServerAuthSession } from '~/server/auth';
+import { customServerSideTranslations } from '~/utils/i18n/server';
 import { cn } from '~/lib/utils';
 import { isCurrencyCode } from '~/lib/currency';
 import { useCurrencyPreferenceStore } from '~/store/currencyPreferenceStore';
@@ -187,6 +189,23 @@ const CumulatedBalanceDisplay: React.FC<{
 
 BalancePage.auth = true;
 
-export const getStaticProps = withI18nStaticProps(['common']);
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  context.res.setHeader('Cache-Control', 'private, no-store');
+  const session = await getServerAuthSession(context);
+  if (!session?.user) {
+    return {
+      redirect: {
+        destination: '/auth/signin?callbackUrl=%2Fbalances',
+        permanent: false,
+      },
+    };
+  }
+  return {
+    props: {
+      session,
+      ...(await customServerSideTranslations(context.locale, ['common'])),
+    },
+  };
+};
 
 export default BalancePage;
