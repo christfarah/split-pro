@@ -19,7 +19,7 @@ export const SignupRequests = () => {
   const title = t('account.signup_requests.title');
   const approval = api.user.approveSignup.useMutation({
     async onSuccess() {
-      await utils.user.signupRoster.invalidate();
+      await Promise.all([utils.user.signupRoster.invalidate(), utils.user.getFriends.invalidate()]);
       toast.success(t('account.signup_requests.approved'));
     },
     onError() {
